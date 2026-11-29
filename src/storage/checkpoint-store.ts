@@ -14,6 +14,18 @@ export class CheckpointStore {
     await vscode.workspace.fs.writeFile(file, Buffer.from(JSON.stringify(checkpoint, null, 2), "utf8"));
   }
 
+  async get(id: string): Promise<Checkpoint | undefined> {
+    try {
+      const file = vscode.Uri.joinPath(this.directory, `${id}.json`);
+      const bytes = await vscode.workspace.fs.readFile(file);
+      const parsed = JSON.parse(Buffer.from(bytes).toString("utf8")) as Checkpoint;
+      if (parsed.schemaVersion === 1 && parsed.id) return parsed;
+    } catch {
+      return undefined;
+    }
+    return undefined;
+  }
+
   async list(): Promise<Checkpoint[]> {
     try {
       const entries = await vscode.workspace.fs.readDirectory(this.directory);
