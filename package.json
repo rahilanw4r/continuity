@@ -1,0 +1,55 @@
+{
+  "name": "continuity",
+  "displayName": "CONTINUITY",
+  "description": "Antigravity account manager and AI session continuity foundation.",
+  "version": "0.1.0",
+  "publisher": "rahilanw4r",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "continuity.createCheckpoint",
+        "title": "CONTINUITY: Create Context Checkpoint"
+      },
+      {
+        "command": "continuity.listCheckpoints",
+        "title": "CONTINUITY: Browse Checkpoints"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "continuity",
+          "title": "CONTINUITY",
+          "icon": "resources/continuity.svg"
+        }
+      ]
+    },
+    "views": {
+      "continuity": [
+        {
+          "id": "continuity.dashboard",
+          "name": "Session Continuity"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "check": "tsc --noEmit -p ./",
+    "package": "npm run compile && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.5.4"
+  }
+}
