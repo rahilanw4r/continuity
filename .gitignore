@@ -127,6 +127,8 @@ dist
 
 # Stores Visual Studio Code versions used for testing Visual Studio Code extensions
 .vscode-test
+.vscode/
+package-lock.json
 
 # pnpm
 .pnpm-store

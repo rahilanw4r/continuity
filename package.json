@@ -9,17 +9,27 @@
     "vscode": "^1.90.0"
   },
   "categories": ["Other"],
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:continuity.dashboard"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "continuity.createCheckpoint",
-        "title": "CONTINUITY: Create Context Checkpoint"
+        "title": "CONTINUITY: Create Context Checkpoint",
+        "icon": "$(add)"
       },
       {
         "command": "continuity.listCheckpoints",
-        "title": "CONTINUITY: Browse Checkpoints"
+        "title": "CONTINUITY: Browse Checkpoints",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "continuity.refreshDashboard",
+        "title": "CONTINUITY: Refresh Dashboard",
+        "icon": "$(refresh)"
       }
     ],
     "viewsContainers": {
@@ -35,7 +45,22 @@
       "continuity": [
         {
           "id": "continuity.dashboard",
-          "name": "Session Continuity"
+          "name": "Session Continuity",
+          "type": "webview"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "continuity.refreshDashboard",
+          "when": "view == continuity.dashboard",
+          "group": "navigation@1"
+        },
+        {
+          "command": "continuity.createCheckpoint",
+          "when": "view == continuity.dashboard",
+          "group": "navigation@2"
         }
       ]
     }
