@@ -4,9 +4,12 @@
 
 CONTINUITY is an Antigravity-focused account and session continuity manager. Its purpose is to preserve useful project context when an AI session reaches a quota limit, so work can be resumed with another authorized account without pretending that private server-side agent state has been transferred.
 
-> **Current status: early foundation (0.1.0).** The first implementation provides a local, manual context-checkpoint workflow. Google account authentication, quota detection, account switching, automatic conversation capture, and session restoration are not implemented yet.
+> **Current status: early foundation (0.1.0).** The extension provides local manual checkpoints. This branch adds secure account-credential storage and a fail-closed switching contract, but Google OAuth, live account discovery, quota detection, a working Antigravity auth adapter, automatic conversation capture, and session restoration are not implemented. Do not treat this branch as a working account switcher.
 
 ## Current features
+
+- Account-management foundation on the `feature/account-switching-foundation` branch: account metadata is separated from OAuth credentials, with credentials stored through the host SecretStorage API.
+- A fail-closed switch coordinator requires explicit approval, saves a checkpoint before switching, verifies the resulting identity, and attempts rollback through an adapter contract. No production Antigravity adapter is included yet.
 
 - Antigravity-focused extension scaffold.
 - Activity Bar dashboard for saved checkpoints.
