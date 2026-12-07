@@ -145,7 +145,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CONTINUITY Dashboard</title>
+  <title>ACCOUNT MANAGER PRO Dashboard</title>
   <style>
     :root {
       --brand-blue: #4f8cff;
@@ -454,7 +454,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
 </head>
 <body>
   <header class="header">
-    <div class="brand-logo" title="CONTINUITY">
+    <div class="brand-logo" title="ACCOUNT MANAGER PRO">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M7.5 7.5a6.5 6.5 0 0 1 11 4.6"/>
         <path d="M16.5 16.5a6.5 6.5 0 0 1-11-4.6"/>
@@ -464,10 +464,10 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
     </div>
     <div class="brand-info">
       <div class="brand-title">
-        CONTINUITY
+        ACCOUNT MANAGER PRO
         <span class="version-tag">v0.1</span>
       </div>
-      <div class="brand-subtitle">Session Continuity & Context</div>
+      <div class="brand-subtitle">Session Account Manager Pro & Context</div>
     </div>
   </header>
 
@@ -550,7 +550,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
 
 export async function showCheckpointReport(item: Checkpoint): Promise<void> {
   const report = [
-    `# CONTINUITY Checkpoint: ${item.context.objective}`,
+    `# ACCOUNT MANAGER PRO Checkpoint: ${item.context.objective}`,
     "",
     `**ID:** \`${item.id}\`  `,
     `**Created:** ${new Date(item.createdAt).toLocaleString()} (${item.createdAt})  `,
