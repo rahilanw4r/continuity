@@ -30,6 +30,14 @@
         "command": "continuity.refreshDashboard",
         "title": "CONTINUITY: Refresh Dashboard",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "continuity.importCurrentAccount",
+        "title": "CONTINUITY: Import Current Antigravity Account"
+      },
+      {
+        "command": "continuity.manageAccounts",
+        "title": "CONTINUITY: Manage Connected Accounts"
       }
     ],
     "viewsContainers": {
