@@ -87,7 +87,7 @@ export function activate(context: vscode.ExtensionContext): void {
         "",
         report.guidance
       ];
-      output.appendLine(lines.join("\\n"));
+      output.appendLine(lines.join("\n"));
       const action = await vscode.window.showInformationMessage(
         report.tokenInfoMethodAvailable
           ? "The legacy account interface is present. See Output → CONTINUITY for diagnostics."
