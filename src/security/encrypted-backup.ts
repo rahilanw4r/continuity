@@ -25,7 +25,9 @@ interface BackupEnvelope {
 export class EncryptedBackup {
   async encrypt(payload: unknown, password: string): Promise<string> {
     this.validatePassword(password);
-    const plaintext = Buffer.from(JSON.stringify(payload), "utf8");
+    const serialized = JSON.stringify(payload);
+    if (serialized === undefined) throw new Error("Backup payload cannot be serialized.");
+    const plaintext = Buffer.from(serialized, "utf8");
     if (plaintext.byteLength > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 20 MiB safety limit.");
 
     const salt = randomBytes(SALT_BYTES);
