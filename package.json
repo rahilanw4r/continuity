@@ -8,7 +8,9 @@
   "engines": {
     "vscode": "^1.90.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "activationEvents": [
     "onStartupFinished",
     "onView:continuity.dashboard"
@@ -34,6 +36,14 @@
       {
         "command": "continuity.importCurrentAccount",
         "title": "CONTINUITY: Import Current Antigravity Account"
+      },
+      {
+        "command": "continuity.connectGoogleAccount",
+        "title": "CONTINUITY: Connect Another Google Account"
+      },
+      {
+        "command": "continuity.diagnoseAccountAccess",
+        "title": "CONTINUITY: Diagnose Google Account Access"
       },
       {
         "command": "continuity.manageAccounts",
@@ -69,6 +79,11 @@
           "command": "continuity.createCheckpoint",
           "when": "view == continuity.dashboard",
           "group": "navigation@2"
+        },
+        {
+          "command": "continuity.manageAccounts",
+          "when": "view == continuity.dashboard",
+          "group": "navigation@3"
         }
       ]
     }
