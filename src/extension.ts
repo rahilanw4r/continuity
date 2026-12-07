@@ -1,11 +1,14 @@
 import * as vscode from "vscode";
 import { createCheckpoint } from "./continuity/checkpoint";
 import { CheckpointStore } from "./storage/checkpoint-store";
+import { SecureAccountStore } from "./accounts/secure-account-store";
+import { importActiveAntigravityAccount } from "./accounts/antigravity-session";
 import { DashboardProvider, showCheckpointReport } from "./ui/dashboard";
 
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("CONTINUITY");
   const store = new CheckpointStore(context);
+  const accountStore = new SecureAccountStore(context.globalState, context.secrets);
   const dashboardProvider = new DashboardProvider(store, context.extensionUri, output);
 
   context.subscriptions.push(
@@ -13,14 +16,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.registerWebviewViewProvider(
       DashboardProvider.viewType,
       dashboardProvider,
-      {
-        webviewOptions: {
-          retainContextWhenHidden: true
-        }
-      }
+      { webviewOptions: { retainContextWhenHidden: true } }
     ),
     vscode.commands.registerCommand("continuity.refreshDashboard", async () => {
-      output.appendLine("Refreshing dashboard...");
       await dashboardProvider.refresh();
     }),
     vscode.commands.registerCommand("continuity.createCheckpoint", async () => {
@@ -30,10 +28,14 @@ export function activate(context: vscode.ExtensionContext): void {
         await store.save(checkpoint);
         output.appendLine(`Checkpoint saved: ${checkpoint.id}`);
         await dashboardProvider.refresh();
-        void vscode.window.showInformationMessage(`CONTINUITY checkpoint saved: ${checkpoint.context.objective}`);
+        void vscode.window.showInformationMessage(
+          `CONTINUITY checkpoint saved: ${checkpoint.context.objective}`
+        );
       } catch (error) {
         output.appendLine(`Checkpoint failed: ${String(error)}`);
-        void vscode.window.showErrorMessage("Could not save the CONTINUITY checkpoint. See Output for details.");
+        void vscode.window.showErrorMessage(
+          "Could not save the CONTINUITY checkpoint. See Output for details."
+        );
       }
     }),
     vscode.commands.registerCommand("continuity.listCheckpoints", async () => {
@@ -51,14 +53,72 @@ export function activate(context: vscode.ExtensionContext): void {
         })),
         { placeHolder: "Select a checkpoint to inspect" }
       );
+      if (selected) await showCheckpointReport(selected.checkpoint);
+    }),
+    vscode.commands.registerCommand("continuity.importCurrentAccount", async () => {
+      try {
+        const result = await vscode.window.withProgress(
+          { location: vscode.ProgressLocation.Notification, title: "Importing Antigravity account…" },
+          () => importActiveAntigravityAccount(accountStore)
+        );
+        const message = result.alreadyConnected
+          ? `${result.account.email} credentials refreshed in secure storage.`
+          : `${result.account.email} added to CONTINUITY.`;
+        output.appendLine(message);
+        void vscode.window.showInformationMessage(message);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Account import failed.";
+        output.appendLine(`Account import failed: ${message}`);
+        void vscode.window.showErrorMessage(message);
+      }
+    }),
+    vscode.commands.registerCommand("continuity.manageAccounts", async () => {
+      const accounts = await accountStore.list();
+      if (!accounts.length) {
+        const action = await vscode.window.showInformationMessage(
+          "No accounts saved. Import the account currently signed in to Antigravity.",
+          "Import current account"
+        );
+        if (action === "Import current account") {
+          await vscode.commands.executeCommand("continuity.importCurrentAccount");
+        }
+        return;
+      }
+      const selected = await vscode.window.showQuickPick(
+        accounts.map(account => ({
+          label: account.email,
+          description: account.status,
+          detail: account.displayName || "Google account",
+          account
+        })),
+        { placeHolder: "Connected accounts — switching is not enabled yet" }
+      );
       if (!selected) return;
-      await showCheckpointReport(selected.checkpoint);
+      const action = await vscode.window.showQuickPick(
+        ["Import/refresh active Antigravity account", "Remove from CONTINUITY"],
+        { placeHolder: selected.account.email }
+      );
+      if (action === "Refresh from current Antigravity session") {
+        await vscode.commands.executeCommand("continuity.importCurrentAccount");
+      } else if (action === "Remove from CONTINUITY") {
+        const confirm = await vscode.window.showWarningMessage(
+          `Remove ${selected.account.email} and its locally stored credential?`,
+          { modal: true },
+          "Remove account"
+        );
+        if (confirm === "Remove account") {
+          await accountStore.remove(selected.account.id);
+          void vscode.window.showInformationMessage("Account removed from CONTINUITY.");
+        }
+      }
     })
   );
 
-  output.appendLine("CONTINUITY activated. Local checkpoint foundation is available; account switching is not enabled yet.");
+  output.appendLine(
+    "CONTINUITY activated. Secure account import is available; switching remains disabled until a verified Antigravity adapter is implemented."
+  );
 }
 
 export function deactivate(): void {
-  // No background process is started by the initial checkpoint foundation.
+  // No background process is started.
 }

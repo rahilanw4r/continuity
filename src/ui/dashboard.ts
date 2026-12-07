@@ -494,7 +494,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
 
   <footer class="footer-note">
     Local checkpoint foundation active.<br>
-    Antigravity account manager integration ready.
+    Account switching is not active yet. Secure account storage and guarded switch orchestration are under development.
   </footer>
 
   <script>
