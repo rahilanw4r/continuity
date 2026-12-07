@@ -128,13 +128,15 @@
     "compile": "node esbuild.js",
     "watch": "node esbuild.js --watch",
     "check": "tsc --noEmit -p ./",
-    "package": "npm run check && npm run compile && vsce package"
+    "package": "npm run check && npm test && npm run compile && vsce package",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^20.14.10",
     "@types/vscode": "^1.90.0",
     "@vscode/vsce": "^3.2.1",
     "esbuild": "^0.24.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   }
 }
