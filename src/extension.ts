@@ -2,7 +2,10 @@ import * as vscode from "vscode";
 import { createCheckpoint } from "./continuity/checkpoint";
 import { CheckpointStore } from "./storage/checkpoint-store";
 import { SecureAccountStore } from "./accounts/secure-account-store";
-import { importActiveAntigravityAccount } from "./accounts/antigravity-session";
+import {
+  diagnoseAntigravityAccountAccess,
+  importActiveAntigravityAccount
+} from "./accounts/antigravity-session";
 import { DashboardProvider, showCheckpointReport } from "./ui/dashboard";
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -72,6 +75,27 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showErrorMessage(message);
       }
     }),
+    vscode.commands.registerCommand("continuity.diagnoseAccountAccess", async () => {
+      const report = diagnoseAntigravityAccountAccess();
+      const lines = [
+        "CONTINUITY account-access diagnostics",
+        `Host: ${report.appName}`,
+        `VS Code API version: ${report.appVersion}`,
+        `Antigravity API object: ${report.apiAvailable ? "present" : "not exposed"}`,
+        `OAuth preferences object: ${report.preferencesAvailable ? "present" : "not exposed"}`,
+        `Legacy account method: ${report.tokenInfoMethodAvailable ? "present" : "not exposed"}`,
+        "",
+        report.guidance
+      ];
+      output.appendLine(lines.join("\\n"));
+      const action = await vscode.window.showInformationMessage(
+        report.tokenInfoMethodAvailable
+          ? "The legacy account interface is present. See Output → CONTINUITY for diagnostics."
+          : "CONTINUITY cannot access an account interface in this Antigravity build. See Output → CONTINUITY.",
+        "Open Output"
+      );
+      if (action === "Open Output") output.show(true);
+    }),
     vscode.commands.registerCommand("continuity.manageAccounts", async () => {
       const accounts = await accountStore.list();
       if (!accounts.length) {
@@ -98,7 +122,7 @@ export function activate(context: vscode.ExtensionContext): void {
         ["Import/refresh active Antigravity account", "Remove from CONTINUITY"],
         { placeHolder: selected.account.email }
       );
-      if (action === "Refresh from current Antigravity session") {
+      if (action === "Import/refresh active Antigravity account") {
         await vscode.commands.executeCommand("continuity.importCurrentAccount");
       } else if (action === "Remove from CONTINUITY") {
         const confirm = await vscode.window.showWarningMessage(
