@@ -15,6 +15,10 @@ export interface StoredGoogleCredential {
   refreshToken?: string;
   expiresAt: number;
   scopes: string[];
+  /** Original Antigravity token metadata, kept only in SecretStorage. */
+  expiryDateSeconds?: number;
+  tokenType?: string;
+  isGcpTos?: boolean;
 }
 
 export type QuotaState =
