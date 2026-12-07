@@ -38,6 +38,10 @@
       {
         "command": "continuity.manageAccounts",
         "title": "CONTINUITY: Manage Connected Accounts"
+      },
+      {
+        "command": "continuity.diagnoseAccountAccess",
+        "title": "CONTINUITY: Diagnose Google Account Detection"
       }
     ],
     "viewsContainers": {
