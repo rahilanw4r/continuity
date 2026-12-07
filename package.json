@@ -1,54 +1,86 @@
 {
-  "name": "continuity",
-  "displayName": "CONTINUITY",
-  "description": "Antigravity account manager and AI session continuity foundation.",
-  "version": "0.1.0",
+  "name": "antigravity-account-manager-pro",
+  "displayName": "Antigravity Account Manager Pro",
+  "description": "Local-first multi-editor account vault and guarded AI session continuity for Antigravity, VS Code, and Cursor.",
+  "version": "0.2.0",
   "publisher": "rahilanw4r",
   "license": "Apache-2.0",
   "engines": {
     "vscode": "^1.90.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "activationEvents": [
     "onStartupFinished",
     "onView:continuity.dashboard"
   ],
   "main": "./dist/extension.js",
+  "files": [
+    "dist/**",
+    "resources/**",
+    "README.md",
+    "LICENSE"
+  ],
   "contributes": {
     "commands": [
       {
         "command": "continuity.createCheckpoint",
-        "title": "CONTINUITY: Create Context Checkpoint",
+        "title": "Account Manager Pro: Create Context Checkpoint",
         "icon": "$(add)"
       },
       {
         "command": "continuity.listCheckpoints",
-        "title": "CONTINUITY: Browse Checkpoints",
+        "title": "Account Manager Pro: Browse Checkpoints",
         "icon": "$(list-unordered)"
       },
       {
         "command": "continuity.refreshDashboard",
-        "title": "CONTINUITY: Refresh Dashboard",
+        "title": "Account Manager Pro: Refresh Dashboard",
         "icon": "$(refresh)"
       },
       {
         "command": "continuity.importCurrentAccount",
-        "title": "CONTINUITY: Import Current Antigravity Account"
+        "title": "Account Manager Pro: Import Current Antigravity Account"
       },
       {
         "command": "continuity.manageAccounts",
-        "title": "CONTINUITY: Manage Connected Accounts"
+        "title": "Account Manager Pro: Manage Connected Accounts"
       },
       {
         "command": "continuity.diagnoseAccountAccess",
-        "title": "CONTINUITY: Diagnose Google Account Detection"
+        "title": "Account Manager Pro: Diagnose Antigravity Account Access"
+      },
+      {
+        "command": "continuity.diagnoseEditorAdapters",
+        "title": "Account Manager Pro: Diagnose Editor Adapters"
+      },
+      {
+        "command": "continuity.exportEncryptedVault",
+        "title": "Account Manager Pro: Export Encrypted Vault"
+      },
+      {
+        "command": "continuity.importEncryptedVault",
+        "title": "Account Manager Pro: Import Encrypted Vault"
+      },
+      {
+        "command": "continuity.quickSwitch",
+        "title": "Account Manager Pro: Quick Account Picker"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "continuity.quickSwitch",
+        "key": "alt+a",
+        "mac": "alt+a",
+        "when": "editorTextFocus || editorIsOpen"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
           "id": "continuity",
-          "title": "CONTINUITY",
+          "title": "Account Manager Pro",
           "icon": "resources/continuity.svg"
         }
       ]
@@ -57,7 +89,7 @@
       "continuity": [
         {
           "id": "continuity.dashboard",
-          "name": "Session Continuity",
+          "name": "Account Manager Pro",
           "type": "webview"
         }
       ]
@@ -75,18 +107,34 @@
           "group": "navigation@2"
         }
       ]
+    },
+    "configuration": {
+      "title": "Account Manager Pro",
+      "properties": {
+        "continuity.security.requireSwitchApproval": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require explicit approval before any supported session switch."
+        },
+        "continuity.security.allowPrivateAdapters": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reserved for future verified, version-pinned integrations. No private adapter is enabled by default."
+        }
+      }
     }
   },
   "scripts": {
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
     "check": "tsc --noEmit -p ./",
-    "package": "npm run compile && vsce package"
+    "package": "npm run check && npm run compile && vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.14.10",
     "@types/vscode": "^1.90.0",
     "@vscode/vsce": "^3.2.1",
-    "typescript": "^5.5.4"
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
   }
 }
