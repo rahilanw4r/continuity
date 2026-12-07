@@ -95,7 +95,7 @@ export function activate(context: vscode.ExtensionContext): void {
       );
       if (!selected) return;
       const action = await vscode.window.showQuickPick(
-        ["Refresh from current Antigravity session", "Remove from CONTINUITY"],
+        ["Import/refresh active Antigravity account", "Remove from CONTINUITY"],
         { placeHolder: selected.account.email }
       );
       if (action === "Refresh from current Antigravity session") {
