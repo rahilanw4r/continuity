@@ -2,7 +2,12 @@ import * as vscode from "vscode";
 import { createCheckpoint } from "./continuity/checkpoint";
 import { CheckpointStore } from "./storage/checkpoint-store";
 import { SecureAccountStore } from "./accounts/secure-account-store";
-import { importActiveAntigravityAccount } from "./accounts/antigravity-session";
+import {
+  diagnoseAntigravityAccountAccess,
+  importActiveAntigravityAccount,
+  saveAuthorizedGoogleAccount
+} from "./accounts/antigravity-session";
+import { authorizeGoogleAccount, loadAntigravityOAuthConfig } from "./accounts/google-oauth";
 import { DashboardProvider, showCheckpointReport } from "./ui/dashboard";
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -55,10 +60,23 @@ export function activate(context: vscode.ExtensionContext): void {
       );
       if (selected) await showCheckpointReport(selected.checkpoint);
     }),
+    vscode.commands.registerCommand("continuity.diagnoseAccountAccess", async () => {
+      const result = await diagnoseAntigravityAccountAccess();
+      output.appendLine("Google account access diagnostics:");
+      output.appendLine(`  Antigravity bridge: ${result.bridgeAvailable ? "available" : "not exposed"}`);
+      output.appendLine(`  OAuth preferences: ${result.oauthPreferencesAvailable ? "available" : "unavailable"}`);
+      output.appendLine(`  Token reader: ${result.tokenReaderAvailable ? "available" : "unavailable"}`);
+      output.appendLine(`  User status reader: ${result.userStatusReaderAvailable ? "available" : "unavailable"}`);
+      output.appendLine(`  Active token: ${result.tokenAvailable ? "present" : "not present"}`);
+      output.appendLine(`  Token expired: ${result.tokenExpired ? "yes" : "no/unknown"}`);
+      void vscode.window.showInformationMessage(result.message, "Open CONTINUITY Output").then(action => {
+        if (action === "Open CONTINUITY Output") output.show(true);
+      });
+    }),
     vscode.commands.registerCommand("continuity.importCurrentAccount", async () => {
       try {
         const result = await vscode.window.withProgress(
-          { location: vscode.ProgressLocation.Notification, title: "Importing Antigravity account…" },
+          { location: vscode.ProgressLocation.Notification, title: "Verifying active Antigravity Google account…" },
           () => importActiveAntigravityAccount(accountStore)
         );
         const message = result.alreadyConnected
@@ -72,33 +90,66 @@ export function activate(context: vscode.ExtensionContext): void {
         void vscode.window.showErrorMessage(message);
       }
     }),
+    vscode.commands.registerCommand("continuity.connectGoogleAccount", async () => {
+      try {
+        const config = loadAntigravityOAuthConfig(vscode.env.appRoot);
+        const credential = await vscode.window.withProgress(
+          { location: vscode.ProgressLocation.Notification, title: "Connect another Google account…", cancellable: true },
+          (_, cancellation) => authorizeGoogleAccount(
+            config,
+            url => vscode.env.openExternal(vscode.Uri.parse(url)),
+            cancellation
+          )
+        );
+        const result = await vscode.window.withProgress(
+          { location: vscode.ProgressLocation.Notification, title: "Verifying Google account…" },
+          () => saveAuthorizedGoogleAccount(accountStore, credential)
+        );
+        const message = result.alreadyConnected
+          ? `${result.account.email} is already connected; its authorization was refreshed.`
+          : `${result.account.email} connected successfully.`;
+        output.appendLine(message);
+        void vscode.window.showInformationMessage(message);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Google account connection failed.";
+        output.appendLine(`Google account connection failed: ${message}`);
+        void vscode.window.showErrorMessage(message);
+      }
+    }),
     vscode.commands.registerCommand("continuity.manageAccounts", async () => {
       const accounts = await accountStore.list();
-      if (!accounts.length) {
-        const action = await vscode.window.showInformationMessage(
-          "No accounts saved. Import the account currently signed in to Antigravity.",
-          "Import current account"
-        );
-        if (action === "Import current account") {
-          await vscode.commands.executeCommand("continuity.importCurrentAccount");
-        }
-        return;
-      }
+      const actions = [
+        "Connect another Google account",
+        "Import/refresh active Antigravity account",
+        "Diagnose Antigravity account access"
+      ];
       const selected = await vscode.window.showQuickPick(
-        accounts.map(account => ({
-          label: account.email,
-          description: account.status,
-          detail: account.displayName || "Google account",
-          account
-        })),
-        { placeHolder: "Connected accounts — switching is not enabled yet" }
+        [
+          ...accounts.map(account => ({
+            label: account.email,
+            description: account.status,
+            detail: account.displayName || "Connected Google account",
+            account
+          })),
+          { label: "$(add) Connect another Google account", description: "Authorize a separate Google identity", action: actions[0] },
+          { label: "$(refresh) Import/refresh active Antigravity account", description: "Read the account currently signed in to Antigravity", action: actions[1] },
+          { label: "$(pulse) Diagnose Antigravity account access", description: "Check whether this IDE exposes its active account", action: actions[2] }
+        ],
+        { placeHolder: accounts.length ? "Connected accounts and account actions" : "No saved accounts yet — connect a Google account" }
       );
       if (!selected) return;
+      if ("action" in selected && selected.action) {
+        if (selected.action === actions[0]) await vscode.commands.executeCommand("continuity.connectGoogleAccount");
+        else if (selected.action === actions[1]) await vscode.commands.executeCommand("continuity.importCurrentAccount");
+        else await vscode.commands.executeCommand("continuity.diagnoseAccountAccess");
+        return;
+      }
+      if (!("account" in selected)) return;
       const action = await vscode.window.showQuickPick(
-        ["Import/refresh active Antigravity account", "Remove from CONTINUITY"],
+        ["Refresh from active Antigravity session", "Remove from CONTINUITY"],
         { placeHolder: selected.account.email }
       );
-      if (action === "Refresh from current Antigravity session") {
+      if (action === "Refresh from active Antigravity session") {
         await vscode.commands.executeCommand("continuity.importCurrentAccount");
       } else if (action === "Remove from CONTINUITY") {
         const confirm = await vscode.window.showWarningMessage(
@@ -115,7 +166,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   output.appendLine(
-    "CONTINUITY activated. Secure account import is available; switching remains disabled until a verified Antigravity adapter is implemented."
+    "CONTINUITY activated. Google account connection and active-session discovery are available where the installed Antigravity build exposes the required interfaces. Account switching remains disabled until the adapter is verified."
   );
 }
 
