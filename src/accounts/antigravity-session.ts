@@ -32,6 +32,34 @@ export interface ImportedAccountResult {
   alreadyConnected: boolean;
 }
 
+export interface AccountAccessDiagnostics {
+  appName: string;
+  appVersion: string;
+  apiAvailable: boolean;
+  preferencesAvailable: boolean;
+  tokenInfoMethodAvailable: boolean;
+  guidance: string;
+}
+
+/**
+ * Reports only API availability and host metadata. Never reads or returns credentials.
+ */
+export function diagnoseAntigravityAccountAccess(): AccountAccessDiagnostics {
+  const api = getAntigravityApi();
+  const preferences = api?.OAuthPreferences;
+  const methodAvailable = typeof preferences?.getOAuthTokenInfo === "function";
+  return {
+    appName: vscode.env.appName,
+    appVersion: vscode.version,
+    apiAvailable: Boolean(api),
+    preferencesAvailable: Boolean(preferences),
+    tokenInfoMethodAvailable: methodAvailable,
+    guidance: methodAvailable
+      ? "The legacy Antigravity account interface is present. Account import may still fail if its response shape or Google identity permissions have changed."
+      : "This Antigravity build does not expose the legacy account interface used by this experimental importer. Sign in through Antigravity itself; CONTINUITY cannot enumerate other Google accounts through a documented public API."
+  };
+}
+
 /**
  * Imports the account already authenticated in Antigravity.
  * This is deliberately read-only: it does not mutate Antigravity's session.
