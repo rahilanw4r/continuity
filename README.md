@@ -2,39 +2,35 @@
 
 **Your AI session should never be your single point of failure.**
 
-CONTINUITY is an Antigravity-focused account and session continuity manager. It is being built to preserve recoverable project context when an AI account reaches a quota limit and, once a verified integration exists, hand work to another authorized account.
+CONTINUITY is an Antigravity-focused account and session continuity manager. It is designed to preserve recoverable project context when an AI account reaches a quota limit and, once a verified integration exists, hand work to another authorized account.
 
-> **Development status: early experimental foundation (0.1.0).** The extension supports manual context checkpoints and can import the Google identity/token of the account currently signed in to Antigravity into local secure storage. It does not yet add a second account, switch the active Antigravity session, monitor quotas, or restore conversations. Do not treat it as a functioning account switcher.
+> **Development status: experimental.** CONTINUITY supports manual context checkpoints, secure local account storage, Google account authorization using the OAuth configuration bundled with the installed Antigravity build, and read-only import of the active Antigravity account when its internal account bridge is exposed. Active-account switching and quota monitoring are not enabled yet.
 
-## Current capabilities
+## Account management
 
-- Manual project/task checkpoints stored in extension global storage.
-- Account metadata stored separately from credentials.
-- Credentials stored through the host SecretStorage API, not workspace files.
-- Import/refresh the identity and token for the account currently authenticated in Antigravity, where the host exposes its internal account-token interface.
-- List and remove locally stored account entries through the Command Palette.
+- **Connect another Google account:** opens Google's account chooser using Antigravity's bundled OAuth client and scopes, with authorization code + PKCE, state validation, a loopback callback, and refresh-token validation.
+- **Import current Antigravity account:** reads the active IDE token through Antigravity's internal account bridge and verifies the identity with Google's user-info endpoint.
+- **Manage connected accounts:** lists saved identities, refreshes the active identity, and removes locally stored credentials.
+- **Diagnose account access:** reports whether the running Antigravity build exposes the token and user-status interfaces. Diagnostics never display or log token contents.
+- Credentials are stored only through the host SecretStorage API. Account metadata is stored separately.
 
 Available commands:
+- **CONTINUITY: Connect Another Google Account**
 - **CONTINUITY: Import Current Antigravity Account**
+- **CONTINUITY: Diagnose Google Account Access**
 - **CONTINUITY: Manage Connected Accounts**
 - **CONTINUITY: Create Context Checkpoint**
 - **CONTINUITY: Browse Checkpoints**
 
-The account import uses the current Antigravity session and a Google user-info request to verify the account identity. It is read-only and does not modify Antigravity authentication state.
+## Compatibility and limitations
 
-## What is not implemented
+The account bridge and OAuth configuration used by Antigravity are not documented public extension APIs. CONTINUITY reads only the installed build's OAuth configuration constants and never evaluates or modifies the bundled application code. If the installed build's structure or scopes are not recognized, account connection fails closed and asks for a compatible update.
 
-- Browser-based authorization to add a different Google account.
-- Verified Antigravity auth/profile mutation and active-account switching.
-- Quota discovery/monitoring.
-- Automatic conversation capture and session reconstruction.
-- End-to-end tests against supported Antigravity versions.
+Google OAuth authorization by itself does **not** switch the account used by Antigravity. A separately authorized account is stored securely, but it is not made active in the IDE. The active-session import also depends on the host exposing its internal token interface. Use **Diagnose Google Account Access** to identify which capability is missing.
 
-## Important technical boundary
+**Account switching is intentionally disabled.** It will only be enabled after the Antigravity token/profile mutation path is version-checked, identity-verified, rollback-tested, and validated against supported IDE builds. Never assume a saved Google credential is already an Antigravity session.
 
-Antigravity's account/session interfaces used by third-party extensions are not documented public APIs. They may change between IDE releases. CONTINUITY must detect compatibility, fail closed on unknown builds, verify identity after any future switch, and retain rollback/recovery paths. Generic Google OAuth alone does not switch the account used by Antigravity.
-
-Changing accounts does **not** guarantee transfer of Antigravity's private conversation ID, hidden agent state, tool execution state, or server-side context. CONTINUITY will preserve recoverable context and reconstruct a new session where supported; it will not claim native session migration unless Antigravity exposes a supported mechanism.
+Changing accounts does **not** guarantee transfer of Antigravity's private conversation ID, hidden agent state, tool execution state, or server-side context. CONTINUITY preserves recoverable task context and will reconstruct a new session where supported; it will not claim native session migration unless Antigravity exposes a supported mechanism.
 
 ## Development
 
@@ -46,15 +42,16 @@ npm run check
 npm run compile
 ```
 
-Open this repository in Antigravity, press `F5`, and launch the Extension Development Host. Use the Command Palette to run the commands above.
+Open this repository in Antigravity, press `F5`, and launch the Extension Development Host. Use the Command Palette to run the account commands. For an account import failure, run **CONTINUITY: Diagnose Google Account Access** and inspect the **CONTINUITY** Output channel.
 
 ## Security principles
 
 - Local-first storage; no cloud sync in the initial design.
 - OAuth tokens are stored only through host SecretStorage.
-- Never log credentials or send them to a remote service other than the intended Google identity endpoint.
+- Never log credentials or send them to a remote service other than Google's authorization/token and identity endpoints.
+- OAuth uses PKCE, a random state value, a loopback callback, and a bounded timeout.
 - Exclude sensitive files such as `.env`, private keys, and credential stores from context capture.
-- Require explicit user approval before account switching.
+- Require explicit user approval before any future account switching.
 - Never kill running processes or silently interrupt agent work.
 - Keep the original session and checkpoint recoverable if handoff fails.
 
