@@ -17,10 +17,11 @@ CONTINUITY is an Antigravity-focused account and session continuity manager. It 
 Available commands:
 - **CONTINUITY: Import Current Antigravity Account**
 - **CONTINUITY: Manage Connected Accounts**
+- **CONTINUITY: Diagnose Google Account Detection** — reports host/API availability without exposing credentials.
 - **CONTINUITY: Create Context Checkpoint**
 - **CONTINUITY: Browse Checkpoints**
 
-The account import uses the current Antigravity session and a Google user-info request to verify the account identity. It is read-only and does not modify Antigravity authentication state.
+The experimental account import attempts to read the currently authenticated Antigravity identity through a private, undocumented host interface and verifies the identity with Google's user-info endpoint. It is read-only and does not modify Antigravity authentication state. This interface is not guaranteed to exist or remain stable. The diagnostic command reports whether the expected host objects and method are present; it never prints tokens. It cannot enumerate Google accounts that are not already signed in to Antigravity.
 
 ## What is not implemented
 
