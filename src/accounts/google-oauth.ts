@@ -27,7 +27,7 @@ export function loadAntigravityOAuthConfig(appRoot: string): AntigravityOAuthCon
     throw new Error("Could not inspect this Antigravity installation's OAuth configuration. Update CONTINUITY or Antigravity.");
   }
 
-  const oauthBlock = bundle.match(/common\/oauthClient\.js[\\s\\S]{0,5000}/)?.[0];
+  const oauthBlock = bundle.match(/common\/oauthClient\.js[\s\S]{0,5000}/)?.[0];
   const clientId = oauthBlock?.match(/"([A-Za-z0-9-]+\.apps\.googleusercontent\.com)"/)?.[1];
   const clientSecret = oauthBlock?.match(/"(GOCSPX-[A-Za-z0-9_-]+)"/)?.[1];
   const scopes = [...new Set([...(oauthBlock || "").matchAll(/"(https:\/\/www\.googleapis\.com\/auth\/[A-Za-z0-9._-]+)"/g)].map(match => match[1]))];
@@ -123,7 +123,7 @@ export async function authorizeGoogleAccount(
     server.close();
     throw new Error("Could not start the local Google sign-in callback.");
   }
-  const redirectUri = `http://localhost:${address.port}/oauth2callback`;
+  const redirectUri = `http://127.0.0.1:${address.port}/oauth2callback`;
   const timer = setTimeout(() => rejectCode(new Error("Google sign-in timed out. Start the connection again.")), 180000);
   const cancellationSubscription = cancellation.onCancellationRequested(() => rejectCode(new Error("Google sign-in cancelled.")));
 
