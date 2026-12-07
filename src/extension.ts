@@ -7,11 +7,16 @@ import {
   importActiveAntigravityAccount
 } from "./accounts/antigravity-session";
 import { DashboardProvider, showCheckpointReport } from "./ui/dashboard";
+import { detectEditorAdapters } from "./adapters/editor-detection";
+import { CredentialVault } from "./vault/credential-vault";
+import { registerVaultCommands } from "./commands/vault-commands";
 
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("CONTINUITY");
   const store = new CheckpointStore(context);
   const accountStore = new SecureAccountStore(context.globalState, context.secrets);
+  const vault = new CredentialVault(context);
+  registerVaultCommands(context, vault);
   const dashboardProvider = new DashboardProvider(store, context.extensionUri, output);
 
   context.subscriptions.push(
@@ -21,6 +26,37 @@ export function activate(context: vscode.ExtensionContext): void {
       dashboardProvider,
       { webviewOptions: { retainContextWhenHidden: true } }
     ),
+    vscode.commands.registerCommand("continuity.diagnoseEditorAdapters", async () => {
+      const report = detectEditorAdapters();
+      output.appendLine("Editor adapter capability report (no credentials accessed):");
+      for (const adapter of report) {
+        output.appendLine(
+          adapter.editor + ": detected=" + adapter.detected +
+          ", secrets=" + adapter.canStoreExtensionSecrets +
+          ", identity=" + adapter.canReadActiveIdentity +
+          ", enumerate=" + adapter.canEnumerateAccounts +
+          ", switch=" + adapter.canSwitchSession +
+          " — " + adapter.reason
+        );
+      }
+      output.show(true);
+    }),
+    vscode.commands.registerCommand("continuity.quickSwitch", async () => {
+      const accounts = await accountStore.list();
+      if (!accounts.length) {
+        void vscode.window.showInformationMessage("No saved accounts. Import the account currently signed in to Antigravity first.");
+        return;
+      }
+      const selected = await vscode.window.showQuickPick(
+        accounts.map(account => ({ label: account.email, description: account.status, account })),
+        { placeHolder: "Select an account — verified session switching is not enabled in this build" }
+      );
+      if (selected) {
+        void vscode.window.showWarningMessage(
+          "Account selected: " + selected.account.email + ". Session switching remains disabled until this editor exposes a verified adapter."
+        );
+      }
+    }),
     vscode.commands.registerCommand("continuity.refreshDashboard", async () => {
       await dashboardProvider.refresh();
     }),
@@ -139,7 +175,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   output.appendLine(
-    "CONTINUITY activated. Secure account import is available; switching remains disabled until a verified Antigravity adapter is implemented."
+    "Account Manager Pro activated. The local vault and encrypted backups are available; editor session switching remains disabled until a verified adapter is implemented."
   );
 }
 
