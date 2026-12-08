@@ -14,6 +14,19 @@ export class QuotaHistoryStore {
     await this.state.update(HISTORY_KEY, next.slice(-5000));
   }
 
+  async importSnapshots(items: AccountQuotaSnapshot[]): Promise<void> {
+    const valid = items.filter(item =>
+      item && typeof item.accountId === "string" &&
+      typeof item.email === "string" && Number.isFinite(Date.parse(item.checkedAt)) &&
+      Array.isArray(item.buckets) && item.buckets.length <= 100
+    );
+    const current = this.list();
+    const known = new Set(current.map(item => item.accountId + "|" + item.checkedAt));
+    const merged = [...current, ...valid.filter(item => !known.has(item.accountId + "|" + item.checkedAt))];
+    const cutoff = Date.now() - RETENTION_MS;
+    await this.state.update(HISTORY_KEY, merged.filter(item => Date.parse(item.checkedAt) >= cutoff).slice(-5000));
+  }
+
   list(): AccountQuotaSnapshot[] {
     const cutoff = Date.now() - RETENTION_MS;
     return this.state.get<AccountQuotaSnapshot[]>(HISTORY_KEY, []).filter(item => Date.parse(item.checkedAt) >= cutoff);
