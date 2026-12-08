@@ -27,7 +27,8 @@ export class ProDashboardProvider implements vscode.WebviewViewProvider {
         refreshQuota: "continuity.refreshQuota",
         matrix: "continuity.showQuotaMatrix",
         backup: "continuity.exportFullBackup",
-        manage: "continuity.manageNativeAccounts"
+        manage: "continuity.manageNativeAccounts",
+        restorePrevious: "continuity.restorePreviousNativeAccount"
       };
       if (message.command === "refresh") { await this.refresh(); return; }
       const command = message.command ? commands[message.command] : undefined;
@@ -76,7 +77,7 @@ export class ProDashboardProvider implements vscode.WebviewViewProvider {
 .meta{display:flex;gap:8px;font-size:10px;color:var(--vscode-descriptionForeground);margin:9px 0}.quota-line{display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-top:8px}.quota-line span{color:var(--vscode-descriptionForeground)}.meter{height:5px;border-radius:8px;background:var(--vscode-progressBar-background);overflow:hidden;margin-top:5px}.meter span{display:block;height:100%;background:var(--accent);border-radius:8px}body[data-theme="midnight"]{--accent:#8b9cff}body[data-theme="ocean"]{--accent:#2db8ad}body[data-theme="system"]{--accent:var(--vscode-focusBorder)}.actions{display:flex;gap:6px;margin-top:10px}.actions button{flex:1}.empty{border:1px dashed var(--vscode-panel-border);padding:18px 12px;border-radius:7px;text-align:center;color:var(--vscode-descriptionForeground);font-size:11px}.footer{margin-top:16px;border-top:1px solid var(--vscode-panel-border);padding-top:9px;font-size:10px;color:var(--vscode-descriptionForeground);line-height:1.5}
 </style></head><body data-theme="${escapeHtml(theme)}">
 <div class="header"><div><div class="brand">ACCOUNT MANAGER PRO</div><div class="sub">${escapeHtml(translate(locale, "subtitle", { count: String(count) }))}</div></div><button class="quiet" data-action="refresh" title="Refresh">↻</button></div>
-<div class="toolbar"><button data-action="capture">${escapeHtml(translate(locale, "capture"))}</button><button class="quiet" data-action="refreshQuota">${escapeHtml(translate(locale, "refreshQuota"))}</button><button class="quiet" data-action="scan">${escapeHtml(translate(locale, "scan"))}</button><button class="quiet" data-action="matrix">${escapeHtml(translate(locale, "matrix"))}</button><button class="quiet" data-action="backup">${escapeHtml(translate(locale, "backup"))}</button><button class="quiet" data-action="manage">${escapeHtml(translate(locale, "manage"))}</button></div>
+<div class="toolbar"><button data-action="capture">${escapeHtml(translate(locale, "capture"))}</button><button class="quiet" data-action="refreshQuota">${escapeHtml(translate(locale, "refreshQuota"))}</button><button class="quiet" data-action="scan">${escapeHtml(translate(locale, "scan"))}</button><button class="quiet" data-action="matrix">${escapeHtml(translate(locale, "matrix"))}</button><button class="quiet" data-action="backup">${escapeHtml(translate(locale, "backup"))}</button><button class="quiet" data-action="manage">${escapeHtml(translate(locale, "manage"))}</button><button class="quiet" data-action="restorePrevious">Restore previous</button></div>
 <div class="section"><span>${escapeHtml(translate(locale, "saved"))}</span><span>${count}</span></div>
 ${cards || `<div class="empty">${escapeHtml(translate(locale, "empty"))}</div>`}
 <div class="footer">${escapeHtml(translate(locale, "footer"))}<br>Last quota refresh: ${lastRefresh ? new Date(lastRefresh).toLocaleString() : escapeHtml(translate(locale, "never"))}</div>
