@@ -123,7 +123,7 @@
       "continuity": [
         {
           "id": "continuity.dashboard",
-          "name": "Account Manager Pro",
+          "name": "Checkpoints",
           "type": "webview"
         },
         {
