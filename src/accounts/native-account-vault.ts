@@ -24,17 +24,24 @@ export function extractCredentialEmail(raw: string): string | undefined {
     try { parsed = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as Record<string, unknown>; }
     catch { return undefined; }
   }
+  const nested = parsed.token && typeof parsed.token === "object" ? parsed.token as Record<string, unknown> : undefined;
+  const hasOAuthToken = Boolean(
+    (typeof parsed.access_token === "string" && parsed.access_token.length > 0) ||
+    (typeof parsed.refresh_token === "string" && parsed.refresh_token.length > 0) ||
+    (typeof nested?.access_token === "string" && nested.access_token.length > 0) ||
+    (typeof nested?.refresh_token === "string" && nested.refresh_token.length > 0)
+  );
+  if (!hasOAuthToken) return undefined;
   const token = (typeof parsed.id_token === "string" ? parsed.id_token : undefined)
     ?? (typeof parsed.idToken === "string" ? parsed.idToken : undefined)
-    ?? (typeof (parsed.token as Record<string, unknown> | undefined)?.id_token === "string"
-      ? (parsed.token as Record<string, unknown>).id_token as string : undefined);
+    ?? (typeof nested?.id_token === "string" ? nested.id_token : undefined);
   if (token) {
     try {
       const payload = JSON.parse(Buffer.from(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as Record<string, unknown>;
       if (typeof payload.email === "string" && payload.email.includes("@")) return payload.email.trim().toLowerCase();
     } catch { /* Continue to explicit email fields. */ }
   }
-  const email = parsed.id_token_email ?? parsed.email ?? parsed.account_email ?? (parsed.token as Record<string, unknown> | undefined)?.email;
+  const email = parsed.id_token_email ?? parsed.email ?? parsed.account_email ?? nested?.email;
   return typeof email === "string" && email.includes("@") ? email.trim().toLowerCase() : undefined;
 }
 
