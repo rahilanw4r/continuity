@@ -76,12 +76,26 @@ export function registerProCommands(
     if (!accounts.length) { void vscode.window.showInformationMessage("Capture an account before switching."); return; }
     let target = accounts.find(item => item.id === id);
     if (!target) {
-      const selected = await vscode.window.showQuickPick(accounts.map(item => ({
+      const snapshots = history.latestByAccount();
+      const boundFolder = vscode.workspace.workspaceFolders?.[0];
+      const boundId = boundFolder ? context.workspaceState.get<string>("agam.workspace.binding." + boundFolder.uri.toString()) : undefined;
+      const score = (id: string) => {
+        const snapshot = snapshots.get(id);
+        const values = snapshot?.buckets.filter(bucket => bucket.remainingPercent !== undefined).map(bucket => bucket.remainingPercent!) ?? [];
+        return values.length ? Math.min(...values) : -1;
+      };
+      const sorted = [...accounts].sort((a,b) =>
+        Number(b.id === boundId) - Number(a.id === boundId) ||
+        Number(b.pinned) - Number(a.pinned) ||
+        score(b.id) - score(a.id) ||
+        a.email.localeCompare(b.email)
+      );
+      const selected = await vscode.window.showQuickPick(sorted.map(item => ({
         label: (item.pinned ? "$(pin) " : "") + item.label,
-        description: item.email + " · " + item.group,
-        detail: item.status,
+        description: item.email + " · " + item.group + (item.id === boundId ? " · Workspace default" : ""),
+        detail: score(item.id) >= 0 ? "Cached quota: " + score(item.id).toFixed(1) + "%" : "Quota unknown",
         account: item
-      })), { placeHolder: "Choose the account to activate" });
+      })), { placeHolder: "Choose the account to activate (workspace binding and quota first)" });
       target = selected?.account;
     }
     if (!target) return;
@@ -190,6 +204,7 @@ export function registerProCommands(
       const bytes = await vscode.workspace.fs.readFile(uris[0]);
       const payload = await backup.decrypt(Buffer.from(bytes).toString("utf8"), password) as {
         schema?: string; version?: number; accounts?: Array<{ metadata?: { label?: string; group?: string }; credential?: string }>;
+        quotaHistory?: import("../quota/quota-types").AccountQuotaSnapshot[];
       };
       if (payload.schema !== "agam-pro-native-vault" || payload.version !== 1 || !Array.isArray(payload.accounts) || payload.accounts.length > 100) {
         throw new Error("Unsupported or invalid backup schema.");
@@ -200,6 +215,7 @@ export function registerProCommands(
       const confirm = await vscode.window.showWarningMessage("Import " + payload.accounts.length + " encrypted account(s)? Existing accounts will be updated by matching email.", { modal: true }, "Import");
       if (confirm !== "Import") return;
       for (const row of payload.accounts) await vault.capture(row.credential!, row.metadata?.label, row.metadata?.group ?? "Imported");
+      if (Array.isArray(payload.quotaHistory)) await history.importSnapshots(payload.quotaHistory);
       await dashboard.refresh();
       void vscode.window.showInformationMessage("Encrypted backup imported.");
     } catch (error) { void vscode.window.showErrorMessage(error instanceof Error ? error.message : "Import failed."); }
@@ -235,11 +251,16 @@ export function registerProCommands(
     if (Date.now() - last < cooldown) return;
     const recommendation = recommendNextAccount(accounts, snapshots, active.id);
     if (!recommendation) return;
+    const snoozeUntil = context.globalState.get<number>("agam.rotation.snoozeUntil", 0);
+    if (Date.now() < snoozeUntil) return;
     const requireApproval = config.get<boolean>("rotation.requireApproval", true);
     const message = "Quota exhausted for " + email + ". Next available snapshot: " + recommendation.account.email + " (" + recommendation.remainingPercent + "%).";
     if (requireApproval) {
       const action = await vscode.window.showInformationMessage(message, "Switch account", "Later");
-      if (action !== "Switch account") return;
+      if (action !== "Switch account") {
+        if (action === "Later") await context.globalState.update("agam.rotation.snoozeUntil", Date.now() + 10 * 60 * 1000);
+        return;
+      }
     } else {
       output.appendLine("Auto-rotation explicitly enabled without per-switch approval; switching to " + recommendation.account.email);
     }
