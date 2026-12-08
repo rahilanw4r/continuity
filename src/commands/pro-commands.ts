@@ -33,7 +33,13 @@ export function registerProCommands(
       const email = extractCredentialEmail(raw);
       if (!email) throw new Error("Active native credential has no verifiable Google identity.");
       const account = (await vault.list()).find(item => item.email === email) ?? await vault.capture(raw);
-      const snapshot = await usage.readActiveAccountUsage(account.id, email);
+      const proxySettings = vscode.workspace.getConfiguration("continuity.proxy");
+      const proxyMode = proxySettings.get<string>("mode", "system");
+      const proxyUrl = proxySettings.get<string>("url", "").trim();
+      if (proxyMode === "custom" && (!proxyUrl || !/^https?:\\/\\//i.test(proxyUrl))) {
+        throw new Error("Custom proxy mode requires a valid HTTP(S) proxy URL in Account Manager Pro settings.");
+      }
+      const snapshot = await usage.readActiveAccountUsage(account.id, email, { mode: proxyMode, url: proxyUrl || undefined });
       await history.save(snapshot);
       const values = snapshot.buckets.filter(bucket => bucket.remainingPercent !== undefined).map(bucket => bucket.remainingPercent!);
       const lowest = values.length ? Math.min(...values) : undefined;
@@ -221,7 +227,8 @@ export function registerProCommands(
     if (!active) return;
     const snapshots = history.latestByAccount();
     const activeSnapshot = snapshots.get(active.id);
-    const activeExhausted = activeSnapshot?.buckets.some(bucket => bucket.remainingPercent === 0 && bucket.confidence === "reported");
+    const activeSnapshotFresh = Boolean(activeSnapshot && Date.now() - Date.parse(activeSnapshot.checkedAt) <= 10 * 60 * 1000);
+    const activeExhausted = activeSnapshotFresh && activeSnapshot?.buckets.some(bucket => bucket.remainingPercent === 0 && bucket.confidence === "reported");
     if (!activeExhausted) return;
     const last = context.globalState.get<number>("agam.rotation.lastSwitchAt", 0);
     const cooldown = config.get<number>("rotation.cooldownMinutes", 30) * 60000;
