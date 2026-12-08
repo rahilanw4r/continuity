@@ -16,7 +16,7 @@ A local-first multi-account vault and session manager for Google Antigravity acr
 - The current session is captured before switching, making it available for restoration.
 
 ### Quota intelligence
-- Reads the active account's local Antigravity usage report through `agy --print /usage --output-format json`.
+- Reads the active account's local Antigravity usage report through the official `agy usage --json` command (Antigravity CLI 1.5.22+).
 - Normalizes reported 5-hour and weekly quota buckets by model family.
 - Stores a 7-day local history and exports CSV.
 - Shows a side-by-side quota matrix for saved accounts.
@@ -72,7 +72,7 @@ The extension verifies the credential-store read-back before reload. That is not
 ## Important compatibility and policy notes
 
 - Google Antigravity documents unified sign-in across its app, CLI, and IDE integrations. This extension relies on the locally installed official client and its native credential store; it does not replace Google's sign-in flow.
-- The native keyring format and quota CLI are implementation-dependent interfaces and can change. If the credential schema or `agy` command changes, the extension fails closed and reports an error.
+- The native keyring format can change. Quota checks use the documented `agy usage --json` subcommand and require Antigravity CLI 1.5.22 or later. The quota subcommand is not available when signed in with a Gemini API key; update the CLI or use a supported Google-account session.
 - Quota values for inactive accounts are cached snapshots, not live values. An expired snapshot is not considered a rotation candidate.
 - Automatic switching can cause the editor to reload and interrupt work. Existing server-side conversations and hidden agent state are not migrated between accounts.
 - Multiple-account use may be subject to Google's product terms, account eligibility, and usage policies. This extension does not guarantee ban avoidance or grant additional quota. Use only accounts you own or are authorized to use and respect applicable limits.
