@@ -56,6 +56,22 @@ export function registerProCommands(
   };
 
   const commands: vscode.Disposable[] = [];
+  commands.push(vscode.commands.registerCommand("continuity.addGoogleAccount", async () => {
+    try {
+      const raw = await keyring.read();
+      const email = extractCredentialEmail(raw);
+      if (!email) throw new Error("No verifiable Google identity is signed in. Sign in through Antigravity's official sign-in screen first.");
+      const existing = (await vault.list()).find(item => item.email === email);
+      if (existing) {
+        void vscode.window.showInformationMessage(email + " is already saved. To add another account, keep this one saved, switch/sign out through Antigravity's official account UI, sign in with the other Google account, then select Add Google Account again.");
+        return;
+      }
+      const account = await vault.capture(raw, email.split("@")[0], "Personal");
+      await dashboard.refresh();
+      void vscode.window.showInformationMessage("Google account added: " + account.email);
+    } catch (error) { void vscode.window.showErrorMessage(error instanceof Error ? error.message : "Could not add Google account."); }
+  }));
+
   commands.push(vscode.commands.registerCommand("continuity.captureNativeAccount", async () => {
     try {
       const raw = await keyring.read();
