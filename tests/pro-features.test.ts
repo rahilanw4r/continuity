@@ -27,7 +27,7 @@ describe("quota normalization", () => {
     const payload = {
       command: { data: { groups: [{ name: "Gemini", buckets: [
         { name: "5-hour", window: "5-hour", remaining_fraction: 0.75, reset_time: "2027-01-01T00:00:00Z" },
-        { name: "Weekly", window: "weekly", reset_time: "2027-01-02T00:00:00Z" }
+        { name: "Weekly", window: "weekly", remaining_fraction: null, reset_time: "2027-01-02T00:00:00Z" }
       ] }] } }
     };
     const snapshot = parseUsagePayload(JSON.stringify(payload), "id-1", "a@example.com");
