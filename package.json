@@ -1,14 +1,16 @@
 {
-  "name": "continuity",
-  "displayName": "CONTINUITY",
-  "description": "Antigravity account manager and AI session continuity foundation.",
-  "version": "0.1.0",
+  "name": "antigravity-account-manager-pro",
+  "displayName": "Antigravity Account Manager Pro",
+  "description": "Google account switching and Antigravity quota monitoring with secure local account storage.",
+  "version": "0.3.0",
   "publisher": "rahilanw4r",
   "license": "Apache-2.0",
   "engines": {
     "vscode": "^1.90.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "activationEvents": [
     "onStartupFinished",
     "onView:continuity.dashboard"
@@ -17,38 +19,100 @@
   "contributes": {
     "commands": [
       {
-        "command": "continuity.createCheckpoint",
-        "title": "CONTINUITY: Create Context Checkpoint",
-        "icon": "$(add)"
-      },
-      {
-        "command": "continuity.listCheckpoints",
-        "title": "CONTINUITY: Browse Checkpoints",
-        "icon": "$(list-unordered)"
-      },
-      {
         "command": "continuity.refreshDashboard",
-        "title": "CONTINUITY: Refresh Dashboard",
+        "title": "Account Manager Pro: Refresh Dashboard",
         "icon": "$(refresh)"
       },
       {
         "command": "continuity.importCurrentAccount",
-        "title": "CONTINUITY: Import Current Antigravity Account"
+        "title": "Account Manager Pro: Import Current Antigravity Account"
       },
       {
         "command": "continuity.manageAccounts",
-        "title": "CONTINUITY: Manage Connected Accounts"
+        "title": "Account Manager Pro: Manage Connected Accounts"
       },
       {
         "command": "continuity.diagnoseAccountAccess",
-        "title": "CONTINUITY: Diagnose Google Account Detection"
+        "title": "Account Manager Pro: Diagnose Antigravity Account Access"
+      },
+      {
+        "command": "continuity.diagnoseEditorAdapters",
+        "title": "Account Manager Pro: Diagnose Editor Adapters"
+      },
+      {
+        "command": "continuity.exportEncryptedVault",
+        "title": "Account Manager Pro: Export Encrypted Vault"
+      },
+      {
+        "command": "continuity.importEncryptedVault",
+        "title": "Account Manager Pro: Import Encrypted Vault"
+      },
+      {
+        "command": "continuity.quickSwitch",
+        "title": "Account Manager Pro: Quick Account Picker"
+      },
+      {
+        "command": "continuity.captureNativeAccount",
+        "title": "Account Manager Pro: Capture Current Native Account"
+      },
+      {
+        "command": "continuity.switchNativeAccount",
+        "title": "Account Manager Pro: Switch Account"
+      },
+      {
+        "command": "continuity.manageNativeAccounts",
+        "title": "Account Manager Pro: Manage Saved Accounts"
+      },
+      {
+        "command": "continuity.refreshQuota",
+        "title": "Account Manager Pro: Refresh Active Quota"
+      },
+      {
+        "command": "continuity.showQuotaMatrix",
+        "title": "Account Manager Pro: Show Multi-Account Quota Matrix"
+      },
+      {
+        "command": "continuity.scanAccounts",
+        "title": "Account Manager Pro: Scan Saved Accounts"
+      },
+      {
+        "command": "continuity.exportQuotaCsv",
+        "title": "Account Manager Pro: Export 7-Day Quota History (CSV)"
+      },
+      {
+        "command": "continuity.exportFullBackup",
+        "title": "Account Manager Pro: Export Encrypted Full Backup"
+      },
+      {
+        "command": "continuity.importFullBackup",
+        "title": "Account Manager Pro: Import Encrypted Full Backup"
+      },
+      {
+        "command": "continuity.bindWorkspaceAccount",
+        "title": "Account Manager Pro: Bind Account to Workspace"
+      },
+      {
+        "command": "continuity.restorePreviousNativeAccount",
+        "title": "Account Manager Pro: Restore Previous Account"
+      },
+      {
+        "command": "continuity.addGoogleAccount",
+        "title": "Antigravity Account Manager: Add Google Account"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "continuity.switchNativeAccount",
+        "key": "alt+a",
+        "mac": "cmd+alt+a",
+        "when": "editorTextFocus || editorIsOpen"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
           "id": "continuity",
-          "title": "CONTINUITY",
+          "title": "Account Manager Pro",
           "icon": "resources/continuity.svg"
         }
       ]
@@ -56,8 +120,8 @@
     "views": {
       "continuity": [
         {
-          "id": "continuity.dashboard",
-          "name": "Session Continuity",
+          "id": "continuity.accounts",
+          "name": "Accounts & Quota",
           "type": "webview"
         }
       ]
@@ -70,23 +134,116 @@
           "group": "navigation@1"
         },
         {
-          "command": "continuity.createCheckpoint",
-          "when": "view == continuity.dashboard",
+          "command": "continuity.refreshQuota",
+          "when": "view == continuity.accounts",
+          "group": "navigation@1"
+        },
+        {
+          "command": "continuity.addGoogleAccount",
+          "when": "view == continuity.accounts",
           "group": "navigation@2"
         }
       ]
-    }
+    },
+    "configuration": {
+      "title": "Account Manager Pro",
+      "properties": {
+        "continuity.security.requireSwitchApproval": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require explicit approval before any supported session switch."
+        },
+        "continuity.security.allowPrivateAdapters": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reserved for future verified, version-pinned integrations. No private adapter is enabled by default."
+        },
+        "continuity.quota.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 60,
+          "maximum": 3600,
+          "description": "Refresh only the currently active account's local agy usage report."
+        },
+        "continuity.rotation.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable quota-exhaustion monitoring and account recommendations."
+        },
+        "continuity.rotation.requireApproval": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require confirmation before a quota-based account switch. Disable only if you explicitly want unattended switching."
+        },
+        "continuity.rotation.cooldownMinutes": {
+          "type": "number",
+          "default": 30,
+          "minimum": 5,
+          "maximum": 1440,
+          "description": "Minimum time between automatic account switches."
+        },
+        "continuity.proxy.mode": {
+          "type": "string",
+          "default": "system",
+          "enum": [
+            "system",
+            "direct",
+            "custom"
+          ],
+          "description": "Proxy environment used by the local agy usage command."
+        },
+        "continuity.proxy.url": {
+          "type": "string",
+          "default": "",
+          "description": "Custom HTTP(S) proxy URL. Credentials in proxy URLs are discouraged."
+        },
+        "continuity.activeTheme": {
+          "type": "string",
+          "default": "system",
+          "enum": [
+            "system",
+            "midnight",
+            "ocean"
+          ],
+          "description": "Account dashboard theme."
+        },
+        "continuity.locale": {
+          "type": "string",
+          "default": "en",
+          "enum": [
+            "en",
+            "hi"
+          ],
+          "description": "Dashboard language."
+        }
+      }
+    },
+    "activationEvents": [
+      "onStartupFinished",
+      "onView:continuity.accounts"
+    ]
   },
   "scripts": {
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
     "check": "tsc --noEmit -p ./",
-    "package": "npm run compile && vsce package"
+    "package": "npm run check && npm test && npm run compile && vsce package",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^20.14.10",
     "@types/vscode": "^1.90.0",
     "@vscode/vsce": "^3.2.1",
-    "typescript": "^5.5.4"
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rahilanw4r/continuity.git"
+  },
+  "homepage": "https://github.com/rahilanw4r/continuity",
+  "bugs": {
+    "url": "https://github.com/rahilanw4r/continuity/issues"
   }
 }
