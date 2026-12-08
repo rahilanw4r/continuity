@@ -55,7 +55,7 @@ export function parseUsagePayload(raw: string, accountId: string, email: string)
           ? Math.round(fraction * 10) / 10 : undefined;
       const rawWindow = String(bucket.window ?? bucket.name ?? "").toLowerCase();
       const window: QuotaWindow = /week|7.?day/.test(rawWindow) ? "weekly"
-        : /5.?hour|five.?hour|rolling/.test(rawWindow) ? "five-hour" : "unknown";
+        : /5.?h|five.?hour|rolling/.test(rawWindow) ? "five-hour" : "unknown";
       buckets.push({
         id: String(bucket.id ?? family + ":" + rawWindow + ":" + buckets.length),
         label: String(bucket.name ?? bucket.label ?? (window === "weekly" ? "Weekly" : window === "five-hour" ? "5-hour" : "Usage")),
