@@ -22,7 +22,7 @@ export function recommendNextAccount(
     if (!snapshot || now - Date.parse(snapshot.checkedAt) > 24 * 60 * 60 * 1000) return [];
     const buckets = snapshot.buckets.filter(bucket =>
       bucket.remainingPercent !== undefined &&
-      (bucket.window === "five-hour" || bucket.window === "weekly") && (!bucket.resetAt || Date.parse(bucket.resetAt) > now) &&
+      (bucket.window === "five-hour" || bucket.window === "weekly") && (!bucket.resetAt || Date.parse(bucket.resetAt) > now || bucket.remainingPercent === 100) &&
       (!familyFilter || bucket.family.toLowerCase().includes(familyFilter.toLowerCase()))
     );
     if (!buckets.length) return [];
