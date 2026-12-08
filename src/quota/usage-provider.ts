@@ -78,6 +78,7 @@ export class UsageProvider {
     } else if (config.mode === "custom" && config.url) {
       env.HTTP_PROXY = config.url; env.HTTPS_PROXY = config.url;
       env.http_proxy = config.url; env.https_proxy = config.url;
+      env.ALL_PROXY = config.url; env.all_proxy = config.url;
     }
     env.NO_PROXY = [env.NO_PROXY, env.no_proxy, "localhost", "127.0.0.1", "::1"].filter(Boolean).join(",");
     const executable = process.platform === "win32" ? "agy.exe" : "agy";
