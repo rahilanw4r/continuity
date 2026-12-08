@@ -40,6 +40,8 @@ export class ProDashboardProvider implements vscode.WebviewViewProvider {
     if (!this.view) return;
     const accounts = (await this.vault.list()).sort((a,b) => Number(b.pinned)-Number(a.pinned) || a.label.localeCompare(b.label));
     const snapshots = this.history.latestByAccount();
+    const locale = vscode.workspace.getConfiguration("continuity").get<string>("locale", "en");
+    const theme = vscode.workspace.getConfiguration("continuity").get<string>("activeTheme", "system");
     const cards = accounts.map(account => {
       const snapshot = snapshots.get(account.id);
       const buckets = snapshot?.buckets ?? [];
@@ -48,7 +50,7 @@ export class ProDashboardProvider implements vscode.WebviewViewProvider {
       const age = snapshot ? Math.max(0, Math.round((Date.now() - Date.parse(snapshot.checkedAt)) / 60000)) : undefined;
       const bar = lowest === undefined ? "" : `<div class="meter"><span style="width:${Math.max(0,Math.min(100,lowest))}%"></span></div>`;
       const usage = lowest === undefined
-        ? '<div class="muted">${escapeHtml(translate(locale, "noQuota"))}</div>'
+        ? `<div class="muted">${escapeHtml(translate(locale, "noQuota"))}</div>`
         : `<div class="quota-line"><strong>${lowest.toFixed(1)}%</strong><span>lowest remaining · ${age}m ago</span></div>${bar}`;
       return `<article class="account">
         <div class="account-top"><div><div class="email">${escapeHtml(account.label || account.email)}</div><div class="muted">${escapeHtml(account.email)}</div></div><span class="state ${account.credentialStored ? "ready" : "missing"}">${escapeHtml(translate(locale, account.credentialStored ? "ready" : "missing"))}</span></div>
@@ -58,12 +60,10 @@ export class ProDashboardProvider implements vscode.WebviewViewProvider {
       </article>`;
     }).join("");
     const last = [...snapshots.values()].sort((a,b) => Date.parse(b.checkedAt)-Date.parse(a.checkedAt))[0];
-    const locale = vscode.workspace.getConfiguration("continuity").get<string>("locale", "en");
-    const theme = vscode.workspace.getConfiguration("continuity").get<string>("activeTheme", "system");
     this.view.webview.html = this.html(cards, accounts.length, last?.checkedAt, locale, theme);
   }
 
-  private html(cards: string, count: number, lastRefresh?: string): string {
+  private html(cards: string, count: number, lastRefresh: string | undefined, locale: string, theme: string): string {
     const nonce = getNonce();
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
@@ -78,7 +78,7 @@ export class ProDashboardProvider implements vscode.WebviewViewProvider {
 <div class="header"><div><div class="brand">ACCOUNT MANAGER PRO</div><div class="sub">${escapeHtml(translate(locale, "subtitle", { count: String(count) }))}</div></div><button class="quiet" data-action="refresh" title="Refresh">↻</button></div>
 <div class="toolbar"><button data-action="capture">${escapeHtml(translate(locale, "capture"))}</button><button class="quiet" data-action="refreshQuota">${escapeHtml(translate(locale, "refreshQuota"))}</button><button class="quiet" data-action="scan">${escapeHtml(translate(locale, "scan"))}</button><button class="quiet" data-action="matrix">${escapeHtml(translate(locale, "matrix"))}</button><button class="quiet" data-action="backup">${escapeHtml(translate(locale, "backup"))}</button><button class="quiet" data-action="manage">${escapeHtml(translate(locale, "manage"))}</button></div>
 <div class="section"><span>${escapeHtml(translate(locale, "saved"))}</span><span>${count}</span></div>
-${cards || '<div class="empty">No native credentials saved yet.<br><br>Sign in through the official Antigravity sign-in flow, then capture the active account.</div>'}
+${cards || '<div class="empty">${escapeHtml(translate(locale, "empty"))}</div>'}
 <div class="footer">${escapeHtml(translate(locale, "footer"))}<br>Last quota refresh: ${lastRefresh ? new Date(lastRefresh).toLocaleString() : escapeHtml(translate(locale, "never"))}</div>
 <script nonce="${nonce}">const vscode=acquireVsCodeApi();document.addEventListener("click",e=>{const el=e.target.closest("[data-action]");if(el)vscode.postMessage({command:el.dataset.action,id:el.dataset.id})});</script>
 </body></html>`;
@@ -89,8 +89,5 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
 }
 function getNonce(): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let value = "";
-  for (let i = 0; i < 32; i++) value += chars.charAt(Math.floor(Math.random() * chars.length));
-  return value;
+  return randomBytes(24).toString("base64url");
 }
