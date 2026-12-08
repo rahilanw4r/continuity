@@ -1,7 +1,7 @@
 {
   "brand": "ACCOUNT MANAGER PRO",
-  "subtitle": "Local account vault",
-  "capture": "Capture current account",
+  "subtitle": "Google accounts and Antigravity quota",
+  "capture": "Add Google Account",
   "refreshQuota": "Refresh quota",
   "scan": "Scan accounts",
   "matrix": "Quota matrix",
