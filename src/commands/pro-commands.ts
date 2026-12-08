@@ -103,6 +103,14 @@ export function registerProCommands(
     catch (error) { void vscode.window.showErrorMessage(error instanceof Error ? error.message : "Switch failed."); }
   }));
 
+  commands.push(vscode.commands.registerCommand("continuity.restorePreviousNativeAccount", async () => {
+    const email = context.globalState.get<string>("agam.previousAccountEmail");
+    if (!email) { void vscode.window.showInformationMessage("No previous account has been recorded yet."); return; }
+    const previous = (await vault.list()).find(item => item.email === email);
+    if (!previous) { void vscode.window.showWarningMessage("The previous account is no longer in the vault: " + email); return; }
+    await switcher.switchTo(previous, true);
+  }));
+
   commands.push(vscode.commands.registerCommand("continuity.manageNativeAccounts", async (id?: string) => {
     const accounts = await vault.list();
     if (!accounts.length) { await vscode.commands.executeCommand("continuity.captureNativeAccount"); return; }
