@@ -67,6 +67,7 @@ export class AntigravitySessionSwitcher {
     }
 
     await this.vault.update(account.id, { lastUsedAt: new Date().toISOString() });
+    await this.context.globalState.update("agam.previousAccountEmail", previousEmail);
     await this.context.globalState.update("agam.pending-session-reload.v1", {
       targetEmail: account.email,
       previousEmail,
