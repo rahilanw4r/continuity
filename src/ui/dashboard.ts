@@ -467,7 +467,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
         ACCOUNT MANAGER PRO
         <span class="version-tag">v0.1</span>
       </div>
-      <div class="brand-subtitle">Session Account Manager Pro & Context</div>
+      <div class="brand-subtitle">Task checkpoints and session context</div>
     </div>
   </header>
 
@@ -494,7 +494,7 @@ export class DashboardProvider implements vscode.WebviewViewProvider {
 
   <footer class="footer-note">
     Local checkpoint foundation active.<br>
-    Account switching is not active yet. Secure account storage and guarded switch orchestration are under development.
+    Native account vault, quota monitoring, and guarded switching are available in Accounts & Quota.
   </footer>
 
   <script>
