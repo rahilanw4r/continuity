@@ -69,9 +69,9 @@ export function parseUsagePayload(raw: string, accountId: string, email: string)
 }
 
 export class UsageProvider {
-  async readActiveAccountUsage(accountId: string, email: string): Promise<AccountQuotaSnapshot> {
+  async readActiveAccountUsage(accountId: string, email: string, proxyOverride?: { mode: string; url?: string }): Promise<AccountQuotaSnapshot> {
     const env = { ...process.env };
-    const config = this.getProxyConfig();
+    const config = proxyOverride ?? this.getProxyConfig();
     if (config.mode === "direct") {
       delete env.HTTP_PROXY; delete env.HTTPS_PROXY; delete env.ALL_PROXY;
       delete env.http_proxy; delete env.https_proxy; delete env.all_proxy;
