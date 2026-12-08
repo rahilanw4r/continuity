@@ -55,13 +55,12 @@ The package command creates `antigravity-account-manager-pro-0.2.0.vsix` in the 
 
 ## First run
 
-1. Install the VSIX and reload the editor.
-2. Sign in using the official Antigravity sign-in flow. Do not use a third-party OAuth flow to manufacture an editor session.
-3. Open **Account Manager Pro → Accounts & Quota**.
-4. Select **Capture current** to save the active native credential.
-5. Sign into your next account through the official Antigravity flow, then capture it as well.
-6. Use **Alt+A** to choose a saved account. The editor reloads after a successful native credential-store update.
-7. Select **Refresh quota** to read the active account's local usage report.
+1. Install the VSIX and reload Antigravity.
+2. Sign in through the official Antigravity sign-in flow.
+3. Open **Accounts & Quota** and select **Add Google Account** to save the active account.
+4. To add another account, keep this account saved, switch/sign out through Antigravity's official account UI, sign in with the second Google account, then select **Add Google Account** again.
+5. Select a saved account to switch. The editor reloads after the native credential update; verify the active identity before starting work.
+6. Refresh quota to query the active account. Inactive account quota cards show the last stored snapshot and its age.
 
 ## Editor and platform support
 
