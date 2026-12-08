@@ -20,7 +20,8 @@
     "dist/**",
     "resources/**",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "locales/**"
   ],
   "contributes": {
     "commands": [
