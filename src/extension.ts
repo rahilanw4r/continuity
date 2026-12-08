@@ -10,6 +10,11 @@ import { DashboardProvider, showCheckpointReport } from "./ui/dashboard";
 import { detectEditorAdapters } from "./adapters/editor-detection";
 import { CredentialVault } from "./vault/credential-vault";
 import { registerVaultCommands } from "./commands/vault-commands";
+import { NativeAccountVault } from "./accounts/native-account-vault";
+import { NativeKeyring } from "./adapters/native-keyring";
+import { QuotaHistoryStore } from "./quota/quota-history-store";
+import { ProDashboardProvider } from "./ui/pro-dashboard";
+import { registerProCommands } from "./commands/pro-commands";
 
 export function activate(context: vscode.ExtensionContext): void {
   const output = vscode.window.createOutputChannel("CONTINUITY");
@@ -18,6 +23,11 @@ export function activate(context: vscode.ExtensionContext): void {
   const vault = new CredentialVault(context);
   registerVaultCommands(context, vault);
   const dashboardProvider = new DashboardProvider(store, context.extensionUri, output);
+  const nativeVault = new NativeAccountVault(context.globalState, context.secrets);
+  const nativeKeyring = new NativeKeyring(context);
+  const quotaHistory = new QuotaHistoryStore(context.globalState);
+  const proDashboard = new ProDashboardProvider(nativeVault, quotaHistory, context.extensionUri);
+  const proCommands = registerProCommands(context, nativeVault, nativeKeyring, quotaHistory, proDashboard, output);
 
   context.subscriptions.push(
     output,
@@ -26,6 +36,12 @@ export function activate(context: vscode.ExtensionContext): void {
       dashboardProvider,
       { webviewOptions: { retainContextWhenHidden: true } }
     ),
+    vscode.window.registerWebviewViewProvider(
+      ProDashboardProvider.viewType,
+      proDashboard,
+      { webviewOptions: { retainContextWhenHidden: true } }
+    ),
+    { dispose: () => proCommands.dispose() },
     vscode.commands.registerCommand("continuity.diagnoseEditorAdapters", async () => {
       const report = detectEditorAdapters();
       output.appendLine("Editor adapter capability report (no credentials accessed):");
@@ -42,20 +58,7 @@ export function activate(context: vscode.ExtensionContext): void {
       output.show(true);
     }),
     vscode.commands.registerCommand("continuity.quickSwitch", async () => {
-      const accounts = await accountStore.list();
-      if (!accounts.length) {
-        void vscode.window.showInformationMessage("No saved accounts. Import the account currently signed in to Antigravity first.");
-        return;
-      }
-      const selected = await vscode.window.showQuickPick(
-        accounts.map(account => ({ label: account.email, description: account.status, account })),
-        { placeHolder: "Select an account — verified session switching is not enabled in this build" }
-      );
-      if (selected) {
-        void vscode.window.showWarningMessage(
-          "Account selected: " + selected.account.email + ". Session switching remains disabled until this editor exposes a verified adapter."
-        );
-      }
+      await vscode.commands.executeCommand("continuity.switchNativeAccount");
     }),
     vscode.commands.registerCommand("continuity.refreshDashboard", async () => {
       await dashboardProvider.refresh();
@@ -174,9 +177,8 @@ export function activate(context: vscode.ExtensionContext): void {
     })
   );
 
-  output.appendLine(
-    "Account Manager Pro activated. The local vault and encrypted backups are available; editor session switching remains disabled until a verified adapter is implemented."
-  );
+  output.appendLine("Account Manager Pro activated. Native credential-store integration and quota intelligence are loaded.");
+  void proCommands.refreshActiveQuota(true);
 }
 
 export function deactivate(): void {
