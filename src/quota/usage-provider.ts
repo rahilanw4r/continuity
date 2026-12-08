@@ -48,7 +48,11 @@ export function parseUsagePayload(raw: string, accountId: string, email: string)
     for (const bucketValue of rows) {
       if (!bucketValue || typeof bucketValue !== "object") continue;
       const bucket = bucketValue as Record<string, unknown>;
-      const fraction = Number(bucket.remaining_fraction ?? bucket.remainingFraction);
+      const rawFraction = bucket.remaining_fraction ?? bucket.remainingFraction;
+      const fraction = typeof rawFraction === "number"
+        ? rawFraction
+        : typeof rawFraction === "string" && rawFraction.trim() !== ""
+          ? Number(rawFraction) : Number.NaN;
       const remainingPercent = Number.isFinite(fraction) && fraction >= 0 && fraction <= 1
         ? Math.round(fraction * 1000) / 10
         : Number.isFinite(fraction) && fraction > 1 && fraction <= 100
