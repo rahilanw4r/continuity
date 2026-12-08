@@ -1,7 +1,7 @@
 {
   "name": "antigravity-account-manager-pro",
   "displayName": "Antigravity Account Manager Pro",
-  "description": "Local-first multi-editor account vault and guarded AI session continuity for Antigravity, VS Code, and Cursor.",
+  "description": "Google account switching and Antigravity quota monitoring with secure local account storage.",
   "version": "0.3.0",
   "publisher": "rahilanw4r",
   "license": "Apache-2.0",
@@ -18,16 +18,6 @@
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
-      {
-        "command": "continuity.createCheckpoint",
-        "title": "Account Manager Pro: Create Context Checkpoint",
-        "icon": "$(add)"
-      },
-      {
-        "command": "continuity.listCheckpoints",
-        "title": "Account Manager Pro: Browse Checkpoints",
-        "icon": "$(list-unordered)"
-      },
       {
         "command": "continuity.refreshDashboard",
         "title": "Account Manager Pro: Refresh Dashboard",
@@ -104,6 +94,10 @@
       {
         "command": "continuity.restorePreviousNativeAccount",
         "title": "Account Manager Pro: Restore Previous Account"
+      },
+      {
+        "command": "continuity.addGoogleAccount",
+        "title": "Antigravity Account Manager: Add Google Account"
       }
     ],
     "keybindings": [
@@ -126,11 +120,6 @@
     "views": {
       "continuity": [
         {
-          "id": "continuity.dashboard",
-          "name": "Checkpoints",
-          "type": "webview"
-        },
-        {
           "id": "continuity.accounts",
           "name": "Accounts & Quota",
           "type": "webview"
@@ -145,17 +134,12 @@
           "group": "navigation@1"
         },
         {
-          "command": "continuity.createCheckpoint",
-          "when": "view == continuity.dashboard",
-          "group": "navigation@2"
-        },
-        {
           "command": "continuity.refreshQuota",
           "when": "view == continuity.accounts",
           "group": "navigation@1"
         },
         {
-          "command": "continuity.captureNativeAccount",
+          "command": "continuity.addGoogleAccount",
           "when": "view == continuity.accounts",
           "group": "navigation@2"
         }
@@ -233,7 +217,11 @@
           "description": "Dashboard language."
         }
       }
-    }
+    },
+    "activationEvents": [
+      "onStartupFinished",
+      "onView:continuity.accounts"
+    ]
   },
   "scripts": {
     "compile": "node esbuild.js",
