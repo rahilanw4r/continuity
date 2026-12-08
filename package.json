@@ -66,13 +66,53 @@
       {
         "command": "continuity.quickSwitch",
         "title": "Account Manager Pro: Quick Account Picker"
+      },
+      {
+        "command": "continuity.captureNativeAccount",
+        "title": "Account Manager Pro: Capture Current Native Account"
+      },
+      {
+        "command": "continuity.switchNativeAccount",
+        "title": "Account Manager Pro: Switch Account"
+      },
+      {
+        "command": "continuity.manageNativeAccounts",
+        "title": "Account Manager Pro: Manage Saved Accounts"
+      },
+      {
+        "command": "continuity.refreshQuota",
+        "title": "Account Manager Pro: Refresh Active Quota"
+      },
+      {
+        "command": "continuity.showQuotaMatrix",
+        "title": "Account Manager Pro: Show Multi-Account Quota Matrix"
+      },
+      {
+        "command": "continuity.scanAccounts",
+        "title": "Account Manager Pro: Scan Saved Accounts"
+      },
+      {
+        "command": "continuity.exportQuotaCsv",
+        "title": "Account Manager Pro: Export 7-Day Quota History (CSV)"
+      },
+      {
+        "command": "continuity.exportFullBackup",
+        "title": "Account Manager Pro: Export Encrypted Full Backup"
+      },
+      {
+        "command": "continuity.importFullBackup",
+        "title": "Account Manager Pro: Import Encrypted Full Backup"
+      },
+      {
+        "command": "continuity.bindWorkspaceAccount",
+        "title": "Account Manager Pro: Bind Account to Workspace"
       }
     ],
     "keybindings": [
       {
-        "command": "continuity.quickSwitch",
+        "command": "continuity.switchNativeAccount",
         "key": "alt+a",
-        "mac": "alt+a",
+        "mac": "cmd+alt+a",
         "when": "editorTextFocus || editorIsOpen"
       }
     ],
@@ -91,6 +131,11 @@
           "id": "continuity.dashboard",
           "name": "Account Manager Pro",
           "type": "webview"
+        },
+        {
+          "id": "continuity.accounts",
+          "name": "Accounts & Quota",
+          "type": "webview"
         }
       ]
     },
@@ -104,6 +149,16 @@
         {
           "command": "continuity.createCheckpoint",
           "when": "view == continuity.dashboard",
+          "group": "navigation@2"
+        },
+        {
+          "command": "continuity.refreshQuota",
+          "when": "view == continuity.accounts",
+          "group": "navigation@1"
+        },
+        {
+          "command": "continuity.captureNativeAccount",
+          "when": "view == continuity.accounts",
           "group": "navigation@2"
         }
       ]
@@ -120,6 +175,64 @@
           "type": "boolean",
           "default": false,
           "description": "Reserved for future verified, version-pinned integrations. No private adapter is enabled by default."
+        },
+        "continuity.quota.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 60,
+          "maximum": 3600,
+          "description": "Refresh only the currently active account's local agy usage report."
+        },
+        "continuity.rotation.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable quota-exhaustion monitoring and account recommendations."
+        },
+        "continuity.rotation.requireApproval": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require confirmation before a quota-based account switch. Disable only if you explicitly want unattended switching."
+        },
+        "continuity.rotation.cooldownMinutes": {
+          "type": "number",
+          "default": 30,
+          "minimum": 5,
+          "maximum": 1440,
+          "description": "Minimum time between automatic account switches."
+        },
+        "continuity.proxy.mode": {
+          "type": "string",
+          "default": "system",
+          "enum": [
+            "system",
+            "direct",
+            "custom"
+          ],
+          "description": "Proxy environment used by the local agy usage command."
+        },
+        "continuity.proxy.url": {
+          "type": "string",
+          "default": "",
+          "description": "Custom HTTP(S) proxy URL. Credentials in proxy URLs are discouraged."
+        },
+        "continuity.activeTheme": {
+          "type": "string",
+          "default": "system",
+          "enum": [
+            "system",
+            "midnight",
+            "ocean"
+          ],
+          "description": "Account dashboard theme."
+        },
+        "continuity.locale": {
+          "type": "string",
+          "default": "en",
+          "enum": [
+            "en",
+            "hi"
+          ],
+          "description": "Dashboard language."
         }
       }
     }
