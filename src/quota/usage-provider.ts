@@ -68,6 +68,13 @@ export function parseUsagePayload(raw: string, accountId: string, email: string)
   return { accountId, email, checkedAt, buckets, source: "agy-local-usage" };
 }
 
+function compareVersions(left: number[], right: number[]): number {
+  for (let i = 0; i < 3; i++) {
+    if ((left[i] ?? 0) !== (right[i] ?? 0)) return (left[i] ?? 0) - (right[i] ?? 0);
+  }
+  return 0;
+}
+
 export class UsageProvider {
   async readActiveAccountUsage(accountId: string, email: string, proxyOverride?: { mode: string; url?: string }): Promise<AccountQuotaSnapshot> {
     const env = { ...process.env };
@@ -82,7 +89,13 @@ export class UsageProvider {
     }
     env.NO_PROXY = [env.NO_PROXY, env.no_proxy, "localhost", "127.0.0.1", "::1"].filter(Boolean).join(",");
     const executable = process.platform === "win32" ? "agy.exe" : "agy";
-    const output = await run(executable, ["--print", "/usage", "--output-format", "json"], env, 20000);
+    const versionOutput = await run(executable, ["--version"], env, 8000);
+    const version = versionOutput.match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
+    if (!version || compareVersions(version.slice(1).map(Number), [1, 5, 22]) < 0) {
+      throw new Error("Quota CLI support requires Antigravity CLI 1.5.22 or later. Update agy, then refresh quota again.");
+    }
+    // Official non-interactive quota subcommand; never send /usage as a model prompt.
+    const output = await run(executable, ["usage", "--json"], env, 20000);
     return parseUsagePayload(output, accountId, email);
   }
 
