@@ -2,7 +2,7 @@
   "name": "antigravity-account-manager-pro",
   "displayName": "Antigravity Account Manager Pro",
   "description": "Local-first multi-editor account vault and guarded AI session continuity for Antigravity, VS Code, and Cursor.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "rahilanw4r",
   "license": "Apache-2.0",
   "engines": {
@@ -16,13 +16,6 @@
     "onView:continuity.dashboard"
   ],
   "main": "./dist/extension.js",
-  "files": [
-    "dist/**",
-    "resources/**",
-    "README.md",
-    "LICENSE",
-    "locales/**"
-  ],
   "contributes": {
     "commands": [
       {
@@ -252,5 +245,13 @@
     "esbuild": "^0.24.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rahilanw4r/continuity.git"
+  },
+  "homepage": "https://github.com/rahilanw4r/continuity",
+  "bugs": {
+    "url": "https://github.com/rahilanw4r/continuity/issues"
   }
 }
