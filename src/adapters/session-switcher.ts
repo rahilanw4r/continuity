@@ -36,15 +36,14 @@ export class AntigravitySessionSwitcher {
       return;
     }
 
-    // Capture the currently active credential before changing the native keyring.
+    // Preserve the active credential before changing the native keyring.
     await this.vault.capture(previousRaw, "Previous active session", "Auto-captured");
-    await vscode.commands.executeCommand("continuity.createCheckpoint");
 
     if (requireApproval) {
       const answer = await vscode.window.showWarningMessage(
-        "Switch Antigravity to " + account.email + "? The editor window will reload. Stop active agent generations first; server-side conversations may need context reconstruction.",
+        "Switch Antigravity to " + account.email + "? The editor window will reload. Stop active agent generations first. Server-side conversations may remain tied to their original Google account.",
         { modal: true },
-        "Save checkpoint & switch"
+        "Switch account"
       );
       if (answer !== "Save checkpoint & switch") return;
     }
