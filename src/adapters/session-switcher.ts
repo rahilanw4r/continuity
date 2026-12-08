@@ -75,6 +75,16 @@ export class AntigravitySessionSwitcher {
     void vscode.window.showInformationMessage(
       "Native credential store updated and verified for " + account.email + ". Reloading the editor to apply it."
     );
-    await vscode.commands.executeCommand("workbench.action.reloadWindow");
+    try {
+      await vscode.commands.executeCommand("workbench.action.reloadWindow");
+    } catch {
+      try {
+        await this.keyring.write(previousRaw);
+        if (extractCredentialEmail(await this.keyring.read()) !== previousEmail) throw new Error("Rollback verification failed.");
+      } catch {
+        throw new Error("The editor could not reload and the previous credential could not be restored. Inspect the native credential store before continuing.");
+      }
+      throw new Error("The editor reload command failed. The previous credential was restored.");
+    }
   }
 }
