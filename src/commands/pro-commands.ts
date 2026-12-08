@@ -36,7 +36,7 @@ export function registerProCommands(
       const proxySettings = vscode.workspace.getConfiguration("continuity.proxy");
       const proxyMode = proxySettings.get<string>("mode", "system");
       const proxyUrl = proxySettings.get<string>("url", "").trim();
-      if (proxyMode === "custom" && (!proxyUrl || !/^https?:\\/\\//i.test(proxyUrl))) {
+      if (proxyMode === "custom" && (!proxyUrl || !/^https?:\/\//i.test(proxyUrl))) {
         throw new Error("Custom proxy mode requires a valid HTTP(S) proxy URL in Account Manager Pro settings.");
       }
       const snapshot = await usage.readActiveAccountUsage(account.id, email, { mode: proxyMode, url: proxyUrl || undefined });
