@@ -60,6 +60,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("continuity.quickSwitch", async () => {
       await vscode.commands.executeCommand("continuity.switchNativeAccount");
     }),
+    vscode.commands.registerCommand("continuity.manageAccounts", async () => {
+      await vscode.commands.executeCommand("continuity.manageNativeAccounts");
+    }),
     vscode.commands.registerCommand("continuity.refreshDashboard", async () => {
       await dashboardProvider.refresh();
     }),
