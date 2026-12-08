@@ -45,7 +45,7 @@ export class AntigravitySessionSwitcher {
         { modal: true },
         "Switch account"
       );
-      if (answer !== "Save checkpoint & switch") return;
+      if (answer !== "Switch account") return;
     }
 
     try {
