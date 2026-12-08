@@ -2,7 +2,7 @@
 
 A local-first multi-account vault and session manager for Google Antigravity across Antigravity IDE, Visual Studio Code, and Cursor.
 
-**Current build:** 0.2.0 experimental. The extension provides native credential capture/switching, local quota snapshots, account groups and labels, encrypted backups, a quota matrix, history export, workspace binding, and a VS Code-native dashboard.
+**Current build:** 0.3.0 experimental. The extension provides native credential capture/switching, local quota snapshots, account groups and labels, encrypted backups, a quota matrix, history export, workspace binding, and a VS Code-native dashboard.
 
 ## Core features
 
@@ -10,7 +10,7 @@ A local-first multi-account vault and session manager for Google Antigravity acr
 - Capture the currently signed-in Antigravity credential from the OS credential store.
 - Save multiple account profiles with labels, groups, pins, and local last-used metadata.
 - Store credential blobs only in this extension's SecretStorage.
-- Read/write only the fixed Antigravity credential target: Windows Credential Manager `gemini:antigravity`; macOS Keychain service/account `gemini` / `antigravity`; Linux Secret Service attributes `service=gemini`, `account=antigravity`.
+- Read/write only the fixed Antigravity credential target: Windows Credential Manager `gemini:antigravity`; macOS Keychain (Swift and the Xcode Command Line Tools) service/account `gemini` / `antigravity`; Linux Secret Service (install `secret-tool` / libsecret) attributes `service=gemini`, `account=antigravity`.
 - Never enumerate unrelated keychain entries or dump credentials to logs.
 - Switches are transactional at the native credential-store layer: snapshot current session, write target, read back and verify target identity, restore previous credential if verification fails, then reload the editor.
 - The current session is captured before switching, making it available for restoration.
