@@ -252,7 +252,10 @@ export function registerProCommands(
     const snapshots = history.latestByAccount();
     const activeSnapshot = snapshots.get(active.id);
     const activeSnapshotFresh = Boolean(activeSnapshot && Date.now() - Date.parse(activeSnapshot.checkedAt) <= 10 * 60 * 1000);
-    const activeExhausted = activeSnapshotFresh && activeSnapshot?.buckets.some(bucket => bucket.remainingPercent === 0 && bucket.confidence === "reported");
+    const activeExhausted = activeSnapshotFresh && activeSnapshot?.buckets.some(bucket =>
+      bucket.remainingPercent === 0 && bucket.confidence === "reported" &&
+      (!bucket.resetAt || Date.parse(bucket.resetAt) > Date.now())
+    );
     if (!activeExhausted) return;
     const last = context.globalState.get<number>("agam.rotation.lastSwitchAt", 0);
     const cooldown = config.get<number>("rotation.cooldownMinutes", 30) * 60000;
