@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  typecheck:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,5 +21,15 @@ jobs:
         run: npm install
       - name: Type-check
         run: npm run check
-      - name: Compile
+      - name: Tests
+        run: npm test
+      - name: Bundle extension
         run: npm run compile
+      - name: Package VSIX
+        run: npx vsce package
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-account-manager-pro-vsix
+          path: '*.vsix'
+          if-no-files-found: error
