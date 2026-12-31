@@ -109,3 +109,7 @@ Run `npm run check`, `npm test`, and `npm run compile` before submitting changes
 ## License
 
 Apache-2.0. This project is not affiliated with or endorsed by Google LLC.
+
+---
+
+<p align="center">Built by <a href="https://github.com/rahilanw4r">Rahil Anwar</a> · <a href="https://github.com/rahilanw4r?tab=repositories">More projects</a></p>
