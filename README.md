@@ -1,8 +1,23 @@
-# Antigravity Account Manager Pro
+<h1 align="center"><img src=".github/assets/header.svg" width="100%" alt="Account Manager Pro: Accounts and quota for Antigravity" /></h1>
 
 A local-first multi-account vault and session manager for Google Antigravity across Antigravity IDE, Visual Studio Code, and Cursor.
 
 **Current build:** 0.3.0 experimental. The extension provides native credential capture/switching, local quota snapshots, account groups and labels, encrypted backups, a quota matrix, history export, workspace binding, and a VS Code-native dashboard.
+
+## Start here
+
+**Use it**
+
+Build the extension, then run **Extensions: Install from VSIX...** in your editor.
+
+**Get the code**
+
+```bash
+git clone https://github.com/rahilanw4r/continuity.git
+cd continuity
+npm install
+npm run package
+```
 
 ## Core features
 
@@ -108,8 +123,6 @@ Run `npm run check`, `npm test`, and `npm run compile` before submitting changes
 
 ## License
 
-Apache-2.0. This project is not affiliated with or endorsed by Google LLC.
+MIT. This project is not affiliated with or endorsed by Google LLC.
 
----
-
-<p align="center">Built by <a href="https://github.com/rahilanw4r">Rahil Anwar</a> · <a href="https://github.com/rahilanw4r?tab=repositories">More projects</a></p>
+<p align="center"><img src=".github/assets/footer.svg" width="100%" alt="Made by Rahil Anwar" /></p>

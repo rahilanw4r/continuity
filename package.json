@@ -4,7 +4,7 @@
   "description": "Google account switching and Antigravity quota monitoring with secure local account storage.",
   "version": "0.3.0",
   "publisher": "rahilanw4r",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.90.0"
   },
